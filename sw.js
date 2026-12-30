@@ -1,12 +1,11 @@
-const CACHE_NAME = 'sahabat-guru-gpibi-v1';
-const CORE_ASSETS = [
+const CACHE_NAME = 'sahabat-guru-gpibi-v2';
+const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
-];
-const CDN_ASSETS = [
+  './icon-512.png',
+  './icon-maskable-512.png',
   'https://cdn.tailwindcss.com/3.4.17',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js'
@@ -15,8 +14,7 @@ const CDN_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
-      for (const url of CDN_ASSETS) {
+      for (const url of PRECACHE_ASSETS) {
         try { await cache.add(url); } catch (_) {}
       }
     }).then(() => self.skipWaiting())
