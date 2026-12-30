@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sahabat Guru GPIBI" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <title>Sahabat Guru Sekolah Minggu GPIBI — Kurikulum 4 Tahun &amp; Pelatihan · LITBANG BPP GPIBI</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -91,15 +99,15 @@
   <!-- Sticky Top Navigation -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-3">
+      <div class="flex items-center justify-between min-h-[4rem] py-2 gap-2 sm:gap-3">
         <!-- Brand -->
-        <button type="button" id="brandHomeBtn" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 rounded-xl bg-gpibi-700 text-amber-300 flex items-center justify-center shadow-sm group-hover:bg-gpibi-800 transition-colors shrink-0">
+        <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none min-w-0 flex-1 lg:flex-initial">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gpibi-700 text-amber-300 flex items-center justify-center shadow-sm group-hover:bg-gpibi-800 transition-colors shrink-0">
             <i data-lucide="book-open-text" class="w-5 h-5"></i>
           </div>
-          <div class="leading-tight">
-            <div class="font-bold text-gpibi-900 text-sm sm:text-base tracking-tight">Sahabat Guru Sekolah Minggu GPIBI</div>
-            <div class="text-[11px] sm:text-xs text-slate-500 font-medium">Kurikulum 4 Tahun &amp; Pelatihan &middot; LITBANG BPP GPIBI</div>
+          <div class="leading-tight min-w-0">
+            <div class="font-bold text-gpibi-900 text-xs sm:text-base tracking-tight truncate">Sahabat Guru Sekolah Minggu GPIBI</div>
+            <div class="text-[10px] sm:text-xs text-slate-500 font-medium truncate">Kurikulum 4 Tahun &amp; Pelatihan &middot; LITBANG BPP GPIBI</div>
           </div>
         </button>
 
@@ -166,6 +174,11 @@
       <button type="button" data-nav="standar" class="mobile-nav-btn w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2.5">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Standar SM-GPIBI/MAT/01 &amp; Progres
       </button>
+      <div class="pt-2 border-t border-slate-100">
+        <button type="button" id="mobileInstallAppBtn" data-open-install="true" class="w-full justify-center inline-flex items-center gap-2 bg-gpibi-700 hover:bg-gpibi-800 text-white text-sm font-semibold px-3.5 py-2.5 rounded-lg transition-colors">
+          <i data-lucide="smartphone" class="w-4 h-4"></i> Instal Aplikasi di HP
+        </button>
+      </div>
       <div data-admin-only="true" class="pt-2 border-t border-slate-100">
         <button type="button" id="mobileAddLessonBtn" class="w-full justify-center inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-3.5 py-2.5 rounded-lg">
           <i data-lucide="plus" class="w-4 h-4"></i> Tambah Materi Kustom
@@ -469,6 +482,76 @@
 
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Panduan Instalasi Aplikasi di Smartphone (PWA) -->
+  <div id="pwaInstallModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pwaInstallModalTitle">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="bg-gpibi-800 text-white px-6 py-4 flex items-center justify-between rounded-t-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 id="pwaInstallModalTitle" class="font-bold text-base">Instal Aplikasi di Smartphone</h2>
+            <p class="text-xs text-gpibi-100">Sahabat Guru Sekolah Minggu GPIBI &middot; Siap Offline (PWA)</p>
+          </div>
+        </div>
+        <button type="button" id="closePwaInstallModalBtn" aria-label="Tutup panduan instalasi" class="p-1.5 rounded-lg text-gpibi-100 hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-5 text-sm text-slate-700">
+        <div id="pwaDirectInstallBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-emerald-900">Perangkat Anda mendukung instalasi 1-klik!</div>
+            <div class="text-xs text-emerald-800 mt-0.5">Aplikasi akan terpasang di layar utama HP tanpa browser dan dapat dibuka offline.</div>
+          </div>
+          <button type="button" id="triggerNativeInstallBtn" class="shrink-0 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i> Instal Sekarang
+          </button>
+        </div>
+
+        <div id="pwaStatusDiag" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 space-y-1"></div>
+
+        <div id="pwaStandaloneBox" class="hidden rounded-xl bg-blue-50 border border-blue-200 p-4 text-blue-900 font-medium">
+          Aplikasi ini sudah terpasang di layar utama perangkat Anda dan berjalan dalam mode aplikasi mandiri.
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+            <div class="font-bold text-gpibi-900 flex items-center gap-2">
+              <i data-lucide="chrome" class="w-4 h-4 text-gpibi-700"></i> Android (Google Chrome)
+            </div>
+            <ol class="list-decimal ml-4 space-y-1.5 text-xs leading-relaxed text-slate-600">
+              <li>Buka alamat web aplikasi ini di <strong>Google Chrome</strong>.</li>
+              <li>Ketuk ikon titik tiga <strong>(&#8942;)</strong> di pojok kanan atas.</li>
+              <li>Pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
+              <li>Ketuk <strong>Instal</strong> &mdash; ikon aplikasi langsung muncul di HP Anda.</li>
+            </ol>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+            <div class="font-bold text-gpibi-900 flex items-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4 text-gpibi-700"></i> iPhone / iPad (Safari)
+            </div>
+            <ol class="list-decimal ml-4 space-y-1.5 text-xs leading-relaxed text-slate-600">
+              <li>Buka alamat web aplikasi ini di browser <strong>Safari</strong>.</li>
+              <li>Ketuk ikon <strong>Bagikan (Share)</strong> di bagian bawah layar.</li>
+              <li>Gulir ke bawah lalu pilih <strong>Tambahkan ke Layar Utama</strong> (<em>Add to Home Screen</em>).</li>
+              <li>Ketuk <strong>Tambah</strong> di pojok kanan atas.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900 space-y-1.5">
+          <div class="font-bold">Tips Pelayanan di Lapangan (Offline &amp; File APK):</div>
+          <p>Setelah diunggah ke hosting gratis (misalnya <strong>Netlify Drop</strong> atau <strong>GitHub Pages</strong>) dan dibuka sekali di HP guru, seluruh 208 materi, 624 naskah kelas, dan 12 sesi pelatihan otomatis tersimpan di memori perangkat sehingga bisa dibuka tanpa sinyal internet. Bila jemaat membutuhkan file <strong>.apk</strong> untuk dibagikan lewat WhatsApp, alamat web tersebut juga bisa langsung dikemas menjadi APK melalui <strong>pwabuilder.com</strong>.</p>
+        </div>
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end rounded-b-2xl">
+        <button type="button" id="closePwaInstallModalFooterBtn" class="px-4 py-2 rounded-lg bg-gpibi-700 hover:bg-gpibi-800 text-white text-sm font-semibold transition-colors">Mengerti</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -1880,6 +1963,9 @@ FORMAT: tabel untuk langkah 1 dan 2; daftar untuk langkah 3–5.`;
                     </button>
                     <button type="button" data-goto="pelatihan" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm px-5 py-2.5 rounded-xl border border-white/20 transition-colors">
                       <i data-lucide="graduation-cap" class="w-4 h-4"></i> Pelatihan Guru (12 Sesi)
+                    </button>
+                    <button type="button" data-open-install="true" class="inline-flex items-center gap-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-100 font-semibold text-sm px-4 py-2.5 rounded-xl border border-emerald-300/30 transition-colors">
+                      <i data-lucide="smartphone" class="w-4 h-4"></i> <span data-install-btn-label="true">Instal di HP</span>
                     </button>
                     ${isAdmin() ? `
                     <button type="button" data-goto="mesin" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-amber-200 font-semibold text-sm px-5 py-2.5 rounded-xl border border-amber-300/40 transition-colors">
@@ -6261,6 +6347,99 @@ ${d.closingPrayer ? `> **Doa Penutup Sesi:** *${d.closingPrayer}*\n` : ''}
           if (h && h !== state.activeView) setView(h, false);
         });
       }
+
+            // ================== PWA INSTALL & OFFLINE SUPPORT ==================
+      let deferredPwaPrompt = null;
+      function isStandaloneMode() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      }
+      function refreshPwaInstallUI() {
+        const directBox = document.getElementById('pwaDirectInstallBox');
+        const standaloneBox = document.getElementById('pwaStandaloneBox');
+        const labels = document.querySelectorAll('[data-install-btn-label="true"]');
+        if (isStandaloneMode()) {
+          if (directBox) directBox.classList.add('hidden');
+          if (standaloneBox) standaloneBox.classList.remove('hidden');
+          labels.forEach(el => { el.textContent = 'Terpasang di HP'; });
+        } else {
+          if (standaloneBox) standaloneBox.classList.add('hidden');
+          if (directBox) directBox.classList.toggle('hidden', !deferredPwaPrompt);
+          labels.forEach(el => { el.textContent = deferredPwaPrompt ? 'Instal Aplikasi' : 'Instal di HP'; });
+        }
+      }
+      function openPwaInstallModal() {
+        const modal = document.getElementById('pwaInstallModal');
+        if (!modal) return;
+        refreshPwaInstallUI();
+        modal.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+      function closePwaInstallModal() {
+        const modal = document.getElementById('pwaInstallModal');
+        if (modal) modal.classList.add('hidden');
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+        refreshPwaInstallUI();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredPwaPrompt = null;
+        refreshPwaInstallUI();
+        closePwaInstallModal();
+      });
+      document.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-open-install="true"]');
+        if (openBtn) {
+          const mob = document.getElementById('mobileNavPanel');
+          if (mob) mob.classList.add('hidden');
+          openPwaInstallModal();
+          return;
+        }
+        if (e.target.closest('#closePwaInstallModalBtn') || e.target.closest('#closePwaInstallModalFooterBtn') || e.target.id === 'pwaInstallModal') {
+          closePwaInstallModal();
+          return;
+        }
+        if (e.target.closest('#triggerNativeInstallBtn') && deferredPwaPrompt) {
+          deferredPwaPrompt.prompt();
+          deferredPwaPrompt.userChoice.then(() => {
+            deferredPwaPrompt = null;
+            refreshPwaInstallUI();
+          }).catch(() => {});
+        }
+      });
+      
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
+      }
+      async function runPwaDiag() {
+        const box = document.getElementById('pwaStatusDiag');
+        if (!box || (location.protocol !== 'https:' && location.hostname !== 'localhost')) return;
+        const checks = [];
+        for (const f of ['manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png']) {
+          try {
+            const r = await fetch('./' + f, { cache: 'no-store' });
+            checks.push({ f, ok: r.ok });
+          } catch (_) {
+            checks.push({ f, ok: false });
+          }
+        }
+        const missing = checks.filter(c => !c.ok).map(c => c.f);
+        box.classList.remove('hidden');
+        if (missing.length === 0) {
+          box.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
+          box.innerHTML = '<strong>Status File PWA: Lengkap (4/4 siap).</strong> Jika tombol Instal otomatis belum muncul, muat ulang (refresh) halaman sekali lalu ketuk menu titik tiga Chrome &rarr; <em>Instal aplikasi</em>.';
+        } else {
+          box.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900';
+          box.innerHTML = '<strong>File PWA belum ditemukan di server:</strong> ' + missing.map(x => '<code>' + x + '</code>').join(', ') + '. Pastikan semua file berada di folder yang sama dengan <code>index.html</code> dan namanya persis sama (tanpa angka tambahan seperti <code>(1)</code>).';
+        }
+      }
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-open-install="true"]')) runPwaDiag();
+      });
 
       // ================== INIT ==================
       loadState();
