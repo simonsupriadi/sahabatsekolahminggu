@@ -99,15 +99,15 @@
   <!-- Sticky Top Navigation -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16 gap-3">
+      <div class="flex items-center justify-between min-h-[4rem] py-2 gap-2 sm:gap-3">
         <!-- Brand -->
-        <button type="button" id="brandHomeBtn" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 rounded-xl bg-gpibi-700 text-amber-300 flex items-center justify-center shadow-sm group-hover:bg-gpibi-800 transition-colors shrink-0">
+        <button type="button" id="brandHomeBtn" class="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none min-w-0 flex-1 lg:flex-initial">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gpibi-700 text-amber-300 flex items-center justify-center shadow-sm group-hover:bg-gpibi-800 transition-colors shrink-0">
             <i data-lucide="book-open-text" class="w-5 h-5"></i>
           </div>
-          <div class="leading-tight">
-            <div class="font-bold text-gpibi-900 text-sm sm:text-base tracking-tight">Sahabat Guru Sekolah Minggu GPIBI</div>
-            <div class="text-[11px] sm:text-xs text-slate-500 font-medium">Kurikulum 4 Tahun &amp; Pelatihan &middot; LITBANG BPP GPIBI</div>
+          <div class="leading-tight min-w-0">
+            <div class="font-bold text-gpibi-900 text-xs sm:text-base tracking-tight truncate">Sahabat Guru Sekolah Minggu GPIBI</div>
+            <div class="text-[10px] sm:text-xs text-slate-500 font-medium truncate">Kurikulum 4 Tahun &amp; Pelatihan &middot; LITBANG BPP GPIBI</div>
           </div>
         </button>
 
@@ -510,6 +510,8 @@
             <i data-lucide="download" class="w-4 h-4"></i> Instal Sekarang
           </button>
         </div>
+
+        <div id="pwaStatusDiag" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700 space-y-1"></div>
 
         <div id="pwaStandaloneBox" class="hidden rounded-xl bg-blue-50 border border-blue-200 p-4 text-blue-900 font-medium">
           Aplikasi ini sudah terpasang di layar utama perangkat Anda dan berjalan dalam mode aplikasi mandiri.
@@ -6410,9 +6412,34 @@ ${d.closingPrayer ? `> **Doa Penutup Sesi:** *${d.closingPrayer}*\n` : ''}
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         });
       }
+      async function runPwaDiag() {
+        const box = document.getElementById('pwaStatusDiag');
+        if (!box || (location.protocol !== 'https:' && location.hostname !== 'localhost')) return;
+        const checks = [];
+        for (const f of ['manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png']) {
+          try {
+            const r = await fetch('./' + f, { cache: 'no-store' });
+            checks.push({ f, ok: r.ok });
+          } catch (_) {
+            checks.push({ f, ok: false });
+          }
+        }
+        const missing = checks.filter(c => !c.ok).map(c => c.f);
+        box.classList.remove('hidden');
+        if (missing.length === 0) {
+          box.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
+          box.innerHTML = '<strong>Status File PWA: Lengkap (4/4 siap).</strong> Jika tombol Instal otomatis belum muncul, muat ulang (refresh) halaman sekali lalu ketuk menu titik tiga Chrome &rarr; <em>Instal aplikasi</em>.';
+        } else {
+          box.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900';
+          box.innerHTML = '<strong>File PWA belum ditemukan di server:</strong> ' + missing.map(x => '<code>' + x + '</code>').join(', ') + '. Pastikan semua file berada di folder yang sama dengan <code>index.html</code> dan namanya persis sama (tanpa angka tambahan seperti <code>(1)</code>).';
+        }
+      }
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-open-install="true"]')) runPwaDiag();
+      });
 
       // ================== INIT ==================
       loadState();
